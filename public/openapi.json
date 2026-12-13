@@ -1,0 +1,1577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FlapLens",
+    "version": "1.0.0",
+    "description": "Read-only BSC contract and market observations for developers and agents.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The FlapLens origin serving this document"
+    }
+  ],
+  "paths": {
+    "/api/inspect": {
+      "get": {
+        "operationId": "inspectToken",
+        "summary": "Inspect a BSC address at one block and attach a separately timestamped market observation.",
+        "responses": {
+          "200": {
+            "description": "Observed or explicitly stale token inspection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inspection"
+                }
+              }
+            },
+            "headers": {
+              "X-FlapLens-Cache": {
+                "description": "Observation cache outcome.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "HIT",
+                    "MISS",
+                    "STALE"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "description": "Current representation freshness.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing, duplicate or malformed token address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Address has no runtime bytecode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No usable RPC observation or retained cache entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "example": "0x5dca35e149721d7fa598fdb6f239f5e3e4227777"
+          }
+        ]
+      }
+    },
+    "/api/factories": {
+      "get": {
+        "operationId": "listFactories",
+        "summary": "List the Flap Portal, Pool Launch registry and named app factories with deployment and registration evidence.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Directory"
+                }
+              }
+            },
+            "headers": {
+              "X-FlapLens-Cache": {
+                "description": "Observation cache outcome.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "HIT",
+                    "MISS",
+                    "STALE"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "description": "Current representation freshness.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recent": {
+      "get": {
+        "operationId": "getRecentEvents",
+        "summary": "Read a bounded block window. Check status and coverage before interpreting an empty event list.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pulse"
+                }
+              }
+            },
+            "headers": {
+              "X-FlapLens-Cache": {
+                "description": "Observation cache outcome.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "HIT",
+                    "MISS",
+                    "STALE"
+                  ]
+                }
+              },
+              "Cache-Control": {
+                "description": "Current representation freshness.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check Worker liveness and the configured network.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "summary": "Read the OpenAPI contract.",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "operationId": "getAgentGuide",
+        "summary": "Read the agent guide.",
+        "responses": {
+          "200": {
+            "description": "Plain-text agent guide",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "service",
+          "version",
+          "status",
+          "scope",
+          "chainId",
+          "network"
+        ],
+        "properties": {
+          "service": {
+            "const": "FlapLens"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "const": "ok"
+          },
+          "scope": {
+            "const": "worker"
+          },
+          "chainId": {
+            "type": "integer",
+            "const": 56
+          },
+          "network": {
+            "type": "string"
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "required": [
+          "name",
+          "symbol",
+          "decimals",
+          "totalSupply",
+          "totalSupplyFormatted"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decimals": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "totalSupply": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact uint256 base units as a decimal string."
+          },
+          "totalSupplyFormatted": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Contract": {
+        "type": "object",
+        "required": [
+          "codeBytes",
+          "vanity7777",
+          "owner",
+          "implementation",
+          "proxyKind",
+          "eip1967Implementation",
+          "taxFingerprint",
+          "slotReadable"
+        ],
+        "properties": {
+          "codeBytes": {
+            "type": "integer"
+          },
+          "vanity7777": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "implementation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "proxyKind": {
+            "type": "string",
+            "enum": [
+              "erc1167",
+              "eip1967",
+              "unobserved",
+              "unknown"
+            ]
+          },
+          "eip1967Implementation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Marketing destination reported by the Flap helper, a specific allocation role."
+          },
+          "taxFingerprint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slotReadable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Tax": {
+        "type": "object",
+        "required": [
+          "rateBps",
+          "beneficiary",
+          "portal",
+          "status",
+          "evidence",
+          "buyTaxBps",
+          "sellTaxBps",
+          "rateSource",
+          "buyRateSource",
+          "sellRateSource",
+          "beneficiarySource",
+          "marketingReceiver",
+          "marketingReceiverSource",
+          "portalSource",
+          "declaredPortal",
+          "getTokenV2",
+          "getTokenV8Safe",
+          "getLaunchToken"
+        ],
+        "properties": {
+          "rateBps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Configured rate in basis points (100 = 1%). See directional values and provenance."
+          },
+          "beneficiary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Direct beneficiary() result when supported."
+          },
+          "portal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "marketingReceiver": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Marketing destination reported by the Flap helper, a specific allocation role."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "non-tax",
+              "unconfirmed",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "buyTaxBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sellTaxBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rateSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buyRateSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sellRateSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "beneficiarySource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingReceiverSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "portalSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declaredPortal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Marketing destination reported by the Flap helper, a specific allocation role."
+          },
+          "getTokenV2": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurveState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "getTokenV8Safe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurveState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "getLaunchToken": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoolLaunchState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Market": {
+        "type": "object",
+        "required": [
+          "status",
+          "source",
+          "asOf",
+          "pairCount",
+          "priceUsd",
+          "liquidityUsd",
+          "volume24hUsd",
+          "venue",
+          "pairAddress",
+          "pairCreatedAt",
+          "pairAgeHours",
+          "url",
+          "counterpart",
+          "counterpartSymbol",
+          "tokenSide"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "no-pair",
+              "unavailable"
+            ]
+          },
+          "source": {
+            "const": "DexScreener"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pairCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "priceUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "liquidityUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volume24hUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "venue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairAddress": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$",
+            "description": "Pair contract address or singleton pool ID."
+          },
+          "pairCreatedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix milliseconds."
+          },
+          "pairAgeHours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "counterpart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "counterpartSymbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tokenSide": {
+            "enum": [
+              "base",
+              "quote",
+              null
+            ]
+          }
+        }
+      },
+      "RiskCheck": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "status",
+          "detail",
+          "points",
+          "maxPoints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "watch",
+              "unknown"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "maxPoints": {
+            "type": "integer"
+          }
+        }
+      },
+      "Risk": {
+        "type": "object",
+        "required": [
+          "score",
+          "maxScore",
+          "observedPoints",
+          "unknownChecks",
+          "methodology",
+          "checks"
+        ],
+        "properties": {
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Unrated (null) when a required signal is unknown."
+          },
+          "maxScore": {
+            "const": 100
+          },
+          "observedPoints": {
+            "type": "integer"
+          },
+          "unknownChecks": {
+            "type": "integer"
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskCheck"
+            }
+          }
+        }
+      },
+      "Inspection": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "blockNumber",
+          "asOf",
+          "address",
+          "token",
+          "contract",
+          "tax",
+          "market",
+          "risk",
+          "observations",
+          "sources"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer",
+            "const": 56
+          },
+          "blockNumber": {
+            "type": "integer"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "token": {
+            "$ref": "#/components/schemas/Token"
+          },
+          "contract": {
+            "$ref": "#/components/schemas/Contract"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Tax"
+          },
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Risk"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when an earlier observation is served after an upstream failure."
+          },
+          "staleAgeSeconds": {
+            "type": "integer"
+          },
+          "staleReason": {
+            "type": "string",
+            "enum": [
+              "upstream_unavailable"
+            ]
+          },
+          "observations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "empty",
+                "invalid",
+                "reverted",
+                "unavailable"
+              ]
+            },
+            "description": "Read status keyed by getter or storage read."
+          },
+          "sources": {
+            "type": "object",
+            "properties": {
+              "rpc": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "docs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "taxHelper": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "bscscan": {
+                "type": "string",
+                "format": "uri"
+              },
+              "market": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "rpc",
+              "docs",
+              "taxHelper",
+              "bscscan",
+              "market"
+            ]
+          }
+        }
+      },
+      "Deployment": {
+        "type": "object",
+        "required": [
+          "address",
+          "codeBytes",
+          "status",
+          "explorer"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "codeBytes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "deployed",
+              "no-code",
+              "unavailable"
+            ]
+          },
+          "explorer": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "FactoryApp": {
+        "type": "object",
+        "required": [
+          "name",
+          "feeModel",
+          "contracts",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "feeModel": {
+            "type": "string"
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactoryDeployment"
+            }
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "Directory": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "blockNumber",
+          "asOf",
+          "status",
+          "core",
+          "apps",
+          "providers",
+          "fees",
+          "sources"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer",
+            "const": 56
+          },
+          "blockNumber": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "unavailable"
+            ]
+          },
+          "core": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoreDeployment"
+            }
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactoryApp"
+            }
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when an earlier observation is served after an upstream failure."
+          },
+          "staleAgeSeconds": {
+            "type": "integer"
+          },
+          "staleReason": {
+            "type": "string",
+            "enum": [
+              "upstream_unavailable"
+            ]
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fees": {
+            "type": "object",
+            "properties": {
+              "appTerms": {
+                "type": "string"
+              },
+              "protocol": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "format": "uri"
+              },
+              "saltLock": {
+                "type": "string"
+              },
+              "floorMultiplier": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "appTerms",
+              "protocol",
+              "source",
+              "saltLock",
+              "floorMultiplier"
+            ]
+          },
+          "sources": {
+            "type": "object",
+            "properties": {
+              "addresses": {
+                "type": "string",
+                "format": "uri"
+              },
+              "registry": {
+                "type": "string",
+                "format": "uri"
+              },
+              "apps": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "addresses",
+              "registry",
+              "apps"
+            ]
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": [
+          "name",
+          "blockNumber",
+          "transactionHash",
+          "logIndex",
+          "explorer",
+          "emitter",
+          "token"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "TokenCreated",
+              "LaunchedToDEX",
+              "TaxSentToBeneficiary"
+            ]
+          },
+          "blockNumber": {
+            "type": "integer"
+          },
+          "transactionHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          "logIndex": {
+            "type": "integer"
+          },
+          "explorer": {
+            "type": "string",
+            "format": "uri"
+          },
+          "emitter": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "token": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "creator": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "tokenName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pool": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "beneficiary": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "amountRaw": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Unscaled uint256 payout amount from the log."
+          }
+        }
+      },
+      "Pulse": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "blockNumber",
+          "asOf",
+          "status",
+          "fromBlock",
+          "toBlock",
+          "events",
+          "coverage",
+          "requestedFromBlock",
+          "requestedToBlock",
+          "matchedEvents",
+          "truncated",
+          "providers",
+          "sources"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer",
+            "const": 56
+          },
+          "blockNumber": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "unavailable"
+            ]
+          },
+          "fromBlock": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "toBlock": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when an earlier observation is served after an upstream failure."
+          },
+          "staleAgeSeconds": {
+            "type": "integer"
+          },
+          "staleReason": {
+            "type": "string",
+            "enum": [
+              "upstream_unavailable"
+            ]
+          },
+          "requestedFromBlock": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "requestedToBlock": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "matchedEvents": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "object",
+            "properties": {
+              "portal": {
+                "type": "string",
+                "format": "uri"
+              },
+              "tax": {
+                "type": "string",
+                "format": "uri"
+              },
+              "receipt": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "portal",
+              "tax",
+              "receipt"
+            ]
+          }
+        }
+      },
+      "CurveState": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "tokenVersion": {
+            "type": "integer"
+          },
+          "buyTaxBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sellTaxBps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "Marketing destination reported by the Flap helper, a specific allocation role."
+          }
+        },
+        "required": [
+          "status",
+          "tokenVersion",
+          "buyTaxBps",
+          "sellTaxBps",
+          "pool"
+        ]
+      },
+      "PoolLaunchState": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "integer"
+          },
+          "tokenVersion": {
+            "type": "integer"
+          },
+          "pool": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "tokenVersion",
+          "pool"
+        ]
+      },
+      "Registration": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "floorMultiplierBps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Liquidity floor multiplier in basis points."
+          }
+        },
+        "required": [
+          "enabled",
+          "floorMultiplierBps"
+        ]
+      },
+      "FactoryDeployment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Deployment"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "specVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "registration": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            },
+            "required": [
+              "specVersion",
+              "registration"
+            ]
+          }
+        ]
+      },
+      "CoreDeployment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Deployment"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "saltLockFeeWei": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "saltLockFeeBnb": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "version",
+              "saltLockFeeWei",
+              "saltLockFeeBnb"
+            ]
+          }
+        ]
+      },
+      "Coverage": {
+        "type": "object",
+        "properties": {
+          "portal": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "partial",
+                  "unavailable"
+                ]
+              },
+              "address": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{40}$"
+              },
+              "fromBlock": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "toBlock": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "address",
+              "fromBlock",
+              "toBlock",
+              "events"
+            ]
+          },
+          "tax": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "partial",
+                  "unavailable"
+                ]
+              },
+              "fromBlock": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "toBlock": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "discoveryStatus": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "partial",
+                  "unavailable"
+                ]
+              },
+              "discoveryFromBlock": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "candidateCount": {
+                "type": "integer"
+              },
+              "unresolved": {
+                "type": "integer"
+              },
+              "splitters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-fA-F]{40}$"
+                    },
+                    "token": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-fA-F]{40}$"
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "token"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "status",
+              "fromBlock",
+              "toBlock",
+              "discoveryStatus",
+              "discoveryFromBlock",
+              "candidateCount",
+              "unresolved",
+              "splitters"
+            ]
+          },
+          "headLag": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "portal",
+          "tax",
+          "headLag",
+          "note"
+        ]
+      }
+    }
+  }
+}

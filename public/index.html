@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1012" />
+    <meta
+      name="description"
+      content="Inspect live BSC token contracts, trace Flap tax signals, explore launch factories and read the Flap Portal event stream."
+    />
+    <title>FlapLens · Flap ecosystem explorer</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to content</a>
+    <header class="topbar">
+      <div class="shell header-inner">
+        <a class="brand" href="#inspector" aria-label="FlapLens home"
+          ><svg aria-hidden="true"><use href="/icons.svg#butterfly"></use></svg
+          ><span>Flap<span class="brand-lens">Lens</span></span></a
+        >
+        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+          <a href="#inspector" id="nav-inspector" aria-current="page">Inspector</a>
+          <a href="#factories" id="nav-factories">Factories</a>
+          <a href="#pulse" id="nav-pulse">Portal pulse</a>
+          <a href="#api" id="nav-api"
+            ><svg class="icon nav-code" aria-hidden="true"><use href="/icons.svg#code"></use></svg>Agent
+            API</a
+          >
+        </nav>
+        <div class="header-actions">
+          <span class="network-chip"
+            ><svg class="icon" aria-hidden="true"><use href="/icons.svg#bnb"></use></svg>BSC Mainnet</span
+          ><button
+            id="menu-toggle"
+            class="icon-button mobile-menu"
+            aria-label="Open navigation"
+            aria-controls="main-nav"
+            aria-expanded="false"
+          >
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="workspace" class="shell" tabindex="-1">
+      <section id="inspector" data-page="inspector" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="amber-line"></span>Flap.sh <span class="slash">/</span> Ecosystem explorer
+            </div>
+            <h1 id="home-title">Ecosystem<br /><em>observatory.</em></h1>
+            <p>
+              Inspect live token contracts, trace tax signals and verify launch factories on BNB Smart Chain.
+            </p>
+          </div>
+          <figure class="specimen">
+            <div class="specimen-art">
+              <img
+                src="/assets/butterfly.webp"
+                width="1000"
+                height="640"
+                fetchpriority="high"
+                alt="Cyan technical engraving of a butterfly with its wings spread against a drafting grid."
+              /><i class="corner nw"></i><i class="corner ne"></i><i class="corner sw"></i
+              ><i class="corner se"></i>
+            </div>
+            <figcaption>
+              <span class="chain-head"
+                ><svg class="icon" aria-hidden="true"><use href="/icons.svg#block"></use></svg>Chain head
+                <strong id="network-block">Reading…</strong></span
+              ><a href="#pulse"
+                >Portal pulse <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"></use></svg
+              ></a>
+            </figcaption>
+          </figure>
+        </div>
+        <section class="inspector-panel" aria-labelledby="form-title">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="module-icon prominent"
+                ><svg class="icon" aria-hidden="true"><use href="/icons.svg#scan"></use></svg
+              ></span>
+              <h2 id="form-title">Token inspector</h2>
+            </div>
+            <span class="module-meta">BSC <span>/</span> ERC-20</span>
+          </div>
+          <form id="lookup-form" novalidate>
+            <label class="visually-hidden" for="token-address">BSC token contract address</label>
+            <div class="address-line">
+              <svg class="icon field-icon" aria-hidden="true"><use href="/icons.svg#search"></use></svg
+              ><input
+                id="token-address"
+                name="token"
+                type="text"
+                inputmode="text"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="none"
+                placeholder="Paste a 0x token address"
+                aria-describedby="lookup-error"
+              /><button type="submit" class="primary-button" id="inspect-submit">
+                Inspect token <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"></use></svg>
+              </button>
+            </div>
+            <p id="lookup-error" class="field-error" role="alert" hidden></p>
+          </form>
+          <div class="preset-row">
+            <span class="micro">Try a preset</span>
+            <div class="preset-options">
+              <button type="button" data-preset="TCC">TCC</button
+              ><button type="button" data-preset="EIDOS">EIDOS</button
+              ><button type="button" data-preset="ONE">ONE</button
+              ><button type="button" data-preset="FTCG">FTCG</button>
+            </div>
+          </div>
+        </section>
+        <div class="overview">
+          <section class="overview-panel pulse-summary" aria-labelledby="home-pulse-title">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="module-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"></use></svg
+                ></span>
+                <h2 id="home-pulse-title">Portal pulse</h2>
+              </div>
+              <a href="#pulse" class="arrow-link" aria-label="Open Portal pulse"
+                ><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"></use></svg
+              ></a>
+            </div>
+            <div class="summary-content" id="home-events" aria-live="polite">
+              <span class="muted">Reading the latest block window…</span>
+            </div>
+          </section>
+          <section class="overview-panel" aria-labelledby="home-factories-title">
+            <div class="panel-head">
+              <div class="panel-title">
+                <span class="module-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="/icons.svg#layers"></use></svg
+                ></span>
+                <h2 id="home-factories-title">Factory directory</h2>
+              </div>
+              <a href="#factories" class="arrow-link" aria-label="Open factory directory"
+                ><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"></use></svg
+              ></a>
+            </div>
+            <div class="catalog-stats">
+              <div><strong>11</strong><span>Launch apps</span></div>
+              <div><strong>15</strong><span>Factory addresses</span></div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="factories" data-page="factories" aria-labelledby="factories-title" hidden>
+        <div class="page-lead">
+          <div class="eyebrow">
+            <span class="amber-line"></span>Flap.sh <span class="slash">/</span> Launch infrastructure
+          </div>
+          <h1 id="factories-title">Factory <em>directory.</em></h1>
+          <p>
+            Explore the Portal, registry and known Pool Launch apps. Each address carries its on-chain
+            bytecode result.
+          </p>
+        </div>
+        <div class="data-toolbar">
+          <span id="factory-status" class="status-chip">Reading registry</span
+          ><span class="micro" id="factory-block"></span
+          ><button class="quiet-button" type="button" id="reload-factories">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh
+          </button>
+        </div>
+        <div id="factory-content" aria-live="polite"><p class="loading-line">Reading BSC contracts…</p></div>
+      </section>
+      <section id="pulse" data-page="pulse" aria-labelledby="pulse-title" hidden>
+        <div class="page-lead">
+          <div class="eyebrow">
+            <span class="amber-line"></span>Flap.sh <span class="slash">/</span> Event stream
+          </div>
+          <h1 id="pulse-title">Portal <em>pulse.</em></h1>
+          <p>Follow decoded Flap Portal activity in the latest available block window on BNB Smart Chain.</p>
+        </div>
+        <div class="data-toolbar">
+          <span id="pulse-status" class="status-chip">Reading Portal</span
+          ><span class="micro" id="pulse-asof"></span
+          ><button class="quiet-button" type="button" id="reload-pulse">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh
+          </button>
+        </div>
+        <div id="pulse-content" aria-live="polite"><p class="loading-line">Reading BSC logs…</p></div>
+      </section>
+      <section id="api" data-page="api" aria-labelledby="api-title" hidden>
+        <div class="page-lead">
+          <div class="eyebrow">
+            <span class="amber-line"></span>Flap.sh <span class="slash">/</span> Developer access
+          </div>
+          <h1 id="api-title">Agent <em>API.</em></h1>
+          <p>Read the same contract evidence, market observations and Portal events directly as JSON.</p>
+        </div>
+        <div class="api-links">
+          <a class="primary-button" href="/api/openapi.json" target="_blank" rel="noopener"
+            >OpenAPI schema
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg></a
+          ><a class="quiet-button bordered" href="/llms.txt" target="_blank" rel="noopener"
+            >llms.txt <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg
+          ></a>
+        </div>
+        <section class="api-sample" aria-labelledby="sample-title">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span class="module-icon"
+                ><svg class="icon" aria-hidden="true"><use href="/icons.svg#terminal"></use></svg
+              ></span>
+              <h2 id="sample-title">Inspect TCC</h2>
+            </div>
+            <button class="quiet-button" id="copy-api-curl" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"></use></svg>Copy cURL
+            </button>
+          </div>
+          <pre id="api-curl"></pre>
+        </section>
+        <section aria-labelledby="api-routes-title">
+          <h2 id="api-routes-title" class="subheading">Endpoints</h2>
+          <div id="api-routes" class="endpoint-list"></div>
+        </section>
+      </section>
+      <noscript
+        ><p class="notice">
+          Enable JavaScript for the interactive explorer. The
+          <a href="/api/openapi.json">OpenAPI schema</a> lists the public JSON routes.
+        </p></noscript
+      >
+    </main>
+    <footer class="footer shell">
+      <span>FlapLens <span class="slash">/</span> BNB Smart Chain</span>
+      <div>
+        <a href="https://docs.flap.sh/flap" target="_blank" rel="noopener noreferrer"
+          >Flap docs <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg></a
+        ><a href="#api"
+          >Agent API <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"></use></svg
+        ></a>
+      </div>
+    </footer>
+    <dialog id="inspection-dialog" aria-labelledby="inspection-title">
+      <div class="drawer-head">
+        <span class="drawer-label"
+          ><span class="module-icon"
+            ><svg class="icon" aria-hidden="true"><use href="/icons.svg#scan"></use></svg></span
+          >Token inspector</span
+        ><button
+          type="button"
+          class="icon-button"
+          id="close-inspection"
+          aria-label="Close inspection"
+          autofocus
+        >
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer-scroll" id="drawer-scroll"><div id="inspection-body" aria-live="polite"></div></div>
+    </dialog>
+    <div id="copy-status" class="visually-hidden" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+dist/
+coverage/
+test-results/
+playwright-report/
+.dev.vars*
+.env*
+*.log
+CODEX-OUT.md
+*.pem
+*.key

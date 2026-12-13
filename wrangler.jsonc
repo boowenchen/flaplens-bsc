@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "flaplens-bsc",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/llms.txt"]
+  },
+  "routes": [{ "pattern": "flaplens.sidecoo.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}
